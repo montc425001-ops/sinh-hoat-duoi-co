@@ -5,8 +5,9 @@ Ba phần thi: đuổi hình bắt chữ, trắc nghiệm qua mã QR và karaoke
 - `giaovien.html`: trang giáo viên điều khiển, mở trên máy chiếu.
 - `index.html`: trang học sinh, mở bằng cách quét mã QR.
 - `lib/noidung.js`: từ khóa phần 1, câu hỏi phần 2, danh sách bài hát phần 3.
+- `lib/canh.js`: các cảnh hoạt hình của phần 1.
 - `lib/cauhinh.js`: máy chủ chuyển tin cho phần trắc nghiệm.
 
 App là trang web tĩnh, không cần cài đặt. Học sinh chỉ quét mã được khi app chạy trên địa chỉ `https://`.
 
-Thư viện và tài nguyên dùng kèm: MQTT.js (MIT), qrcode-generator (MIT), Fluent Emoji (MIT), phông Be Vietnam Pro (OFL).
+Thư viện và tài nguyên dùng kèm: MQTT.js (MIT), qrcode-generator (MIT), phông Be Vietnam Pro (OFL).
