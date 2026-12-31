@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Sinh hoạt dưới cờ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="lib/chung.css"><link rel="stylesheet" href="lib/giaovien.css">
+</head><body>
+<nav><button data-m="mo" class="ten">Sinh hoạt dưới cờ</button><button data-m="p1">Khởi động</button><button data-m="p2">Trắc nghiệm</button><button data-m="p3">Karaoke</button><button id="full" class="phai">Toàn màn hình</button></nav>
+<main>
+<section id="mo"><div><h1>Sinh hoạt dưới cờ</h1><p>Ba phần thi, thầy cô điều khiển trên màn hình này.</p>
+<div class="cua"><button data-m="p1"><b>Khởi động</b>Đuổi hình bắt chữ, 13 mảnh ghép</button><button data-m="p2"><b>Trắc nghiệm</b>Quét mã QR, 10 giây mỗi câu</button><button data-m="p3"><b>Karaoke</b>Hát và chấm điểm qua micro</button></div></div><svg id="tranh-mo" viewBox="0 0 1500 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></section>
+
+<section id="p1" hidden><div class="dau"><h1>Đuổi hình bắt chữ</h1><p id="p1dem"></p><button id="doan" class="chinh">Đoán từ khóa chung</button><button id="p1lai" class="mo">Chơi lại</button></div>
+<svg id="bang" viewBox="0 0 1500 900" role="group" aria-label="Bảng 13 mảnh ghép"></svg><div id="doi"></div></section>
+
+<section id="p2" hidden></section>
+
+<section id="p3" hidden><div class="dau"><h1>Hát karaoke</h1><p id="mucmic">Micro chưa bật</p><button id="batmic" class="mo">Bật micro</button></div>
+<div class="san"><div id="sankhau"></div><aside><h2>Bảng điểm</h2><ol id="bxh"></ol><button id="xoabxh" class="phu">Xóa bảng điểm</button></aside></div></section>
+</main>
+<dialog id="hop"></dialog><div id="phao" aria-hidden="true"></div>
+<script src="lib/cauhinh.js"></script><script src="lib/noidung.js"></script><script src="lib/hinh.js"></script><script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/mang.js"></script><script src="lib/chamdiem.js"></script>
+<script src="lib/gv-chung.js"></script><script src="lib/gv-manhghep.js"></script><script src="lib/gv-tracnghiem.js"></script><script src="lib/gv-karaoke.js"></script>
+</body></html>

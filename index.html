@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Vào thi trắc nghiệm</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="lib/chung.css">
+<style>
+body{display:flex;flex-direction:column;min-height:100%;height:auto}
+header{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;color:#fff;font-weight:700}
+#mang::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#ffb3b3;margin-right:7px}#mang.on::before{background:#7dffb2}
+main{flex:1;width:100%;max-width:620px;margin:auto;padding:8px 16px 28px;display:grid;align-content:center;gap:16px}
+.the{background:#fff;border-radius:18px;padding:24px 20px;display:grid;gap:16px}
+.lon{color:#fff;text-align:center;display:grid;gap:12px;justify-items:center}.lon h1{font-size:34px}.lon p{font-size:18px}
+#cau{font-size:22px;font-weight:700;line-height:1.35}
+#thanh{height:14px;border-radius:7px;background:#f0dede;overflow:hidden}#thanh i{display:block;height:100%;background:var(--do);transform-origin:left}
+#giay{font-size:44px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+#da{display:grid;gap:12px}
+#da button{display:flex;align-items:center;gap:14px;min-height:68px;text-align:left;color:#fff;font-size:18px;line-height:1.3;padding:10px 16px}
+#da b{font-size:28px;font-weight:900;flex:none;width:28px}
+#da button:nth-child(1){background:var(--lam)}#da button:nth-child(2){background:var(--cam)}#da button:nth-child(3){background:var(--luc)}#da button:nth-child(4){background:var(--tim)}
+#da button.chon{outline:5px solid var(--vang);opacity:1}#da.khoa button:not(.chon){opacity:.35}
+#loi{color:#b00010;font-weight:700}
+#hang{font-size:76px;font-weight:900;color:var(--vang);line-height:1}
+</style></head><body>
+<header><span id="ai">Sinh hoạt dưới cờ</span><span id="mang" role="status">Đang kết nối</span></header>
+<main>
+<section id="m-cong" class="lon" hidden><h1>Quét mã QR trên màn hình để vào thi</h1><p>Mỗi buổi thi có một mã riêng do thầy cô mở.</p><p><a href="giaovien.html" style="color:#fff">Trang điều khiển của giáo viên</a></p></section>
+<form id="m-ten" class="the" hidden><h1 style="font-size:30px">Vào thi trắc nghiệm</h1>
+<label>Họ và tên<input id="ten" maxlength="40" autocomplete="name" required></label>
+<label>Lớp<input id="lop" maxlength="12" autocomplete="off" required placeholder="Ví dụ: 6A1"></label>
+<p id="loi" role="alert" hidden></p><button class="chinh" id="vao">Vào thi</button></form>
+<section id="m-cho" class="lon" hidden><h1 id="ch1"></h1><p id="ch2"></p></section>
+<section id="m-hoi" class="the" hidden><div id="giay" role="timer"></div><div id="thanh"><i></i></div><p id="cau"></p><div id="da"></div><p id="xn" role="status" style="font-weight:700;text-align:center"></p></section>
+<section id="m-kq" class="lon" hidden><h1 id="k1"></h1><div id="hang"></div><p id="k2"></p><p id="k3"></p></section>
+</main>
+<script src="lib/cauhinh.js"></script><script src="lib/mqtt.min.js"></script><script src="lib/mang.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), hien = m => ['m-cong', 'm-ten', 'm-cho', 'm-hoi', 'm-kq'].forEach(x => $(x).hidden = x !== m);
+const ma = location.hash.slice(1).split('.'), KHO = 'shdc.hs.' + ma[0];
+addEventListener('hashchange', () => location.reload());
+let toi = null; try { toi = JSON.parse(localStorage.getItem(KHO)); } catch { }
+const luu = () => { try { localStorage.setItem(KHO, JSON.stringify(toi)); } catch { } };
+let net, st = null, dangKy = '', moc = 0, vong;
+const cho = (a, b) => { $('ch1').textContent = a; $('ch2').textContent = b; hien('m-cho'); };
+
+async function ghiDanh(khoa) {
+  if (!toi || !net || !st) return;
+  if (dangKy === khoa) return; dangKy = khoa;
+  await new Promise(r => setTimeout(r, Math.random() * 900));
+  try { await net.gui({ t: 'j', id: toi.id, n: toi.n, c: toi.c }); } catch { if (dangKy === khoa) dangKy = ''; }
+}
+function nhan(o, noi) {
+  if (st && (o.v < st.v || (o.v === st.v && o.s < st.s))) return;
+  const cu = st; st = o;
+  if (toi && o.x?.includes(toi.id)) { toi = null; luu(); $('loi').textContent = 'Thầy cô mời em nhập lại đúng họ tên và lớp.'; $('loi').hidden = false; }
+  if (!toi) return hien('m-ten');
+  if (toi.r !== o.r) { toi.r = o.r; toi.a = {}; luu(); }
+  ghiDanh(o.v + '/' + noi);
+  if (o.ph === 'hoi' && !(cu?.ph === 'hoi' && cu.i === o.i && cu.r === o.r)) moc = performance.now() - (o.dur - o.left);
+  if (cu && cu.ph === o.ph && cu.i === o.i && cu.v === o.v && !$('m-ten').offsetParent) return;
+  ve();
+}
+function ve() {
+  const o = st; clearInterval(vong);
+  $('ai').textContent = toi.n + ' · ' + toi.c;
+  if (o.ph === 'cho') return cho('Em đã vào phòng thi', 'Nhìn lên màn hình, chờ thầy cô bắt đầu.');
+  if (o.ph === 'san') return cho('Chuẩn bị câu ' + (o.i + 1), 'Trả lời đúng và nhanh nhất nhé!');
+  if (o.ph === 'hoi') return veHoi();
+  if (o.ph === 'thu') return cho('Hết giờ!', 'Chờ đáp án trên màn hình.');
+  const a = toi.a[o.i];
+  $('hang').textContent = ''; $('k3').textContent = '';
+  if (o.ph === 'dapan') {
+    $('k1').textContent = !a ? 'Em chưa trả lời' : a[0] === o.k ? 'Chính xác!' : 'Chưa đúng rồi';
+    $('k2').textContent = 'Đáp án đúng: ' + 'ABCD'[o.k] + '. ' + o.o[o.k];
+    if (a && a[0] === o.k) $('k3').textContent = 'Thời gian của em: ' + (a[1] / 1000).toFixed(2).replace('.', ',') + ' giây';
+  } else {
+    const h = (o.rk || []).indexOf(toi.id);
+    $('k1').textContent = o.ph === 'ket' ? 'Kết quả chung cuộc' : 'Bảng xếp hạng';
+    $('hang').textContent = h >= 0 ? 'Hạng ' + (h + 1) : '';
+    $('k2').textContent = h >= 0 ? (h < 3 ? 'Tuyệt vời!' : 'Cố lên nhé!') : (o.rk?.length >= 300 ? 'Em chưa vào nhóm 300 bạn dẫn đầu.' : 'Em chưa có câu trả lời đúng được ghi nhận.');
+    if (o.ph === 'ket') $('k3').textContent = 'Cảm ơn em đã tham gia!';
+  }
+  hien('m-kq');
+}
+function veHoi() {
+  const o = st, da = toi.a[o.i];
+  $('cau').textContent = 'Câu ' + (o.i + 1) + '. ' + o.q; $('da').textContent = ''; $('xn').textContent = da ? 'Đã ghi nhận câu trả lời.' : '';
+  o.o.forEach((t, k) => {
+    const b = document.createElement('button'), l = document.createElement('b'); l.textContent = 'ABCD'[k]; b.append(l, t);
+    if (da?.[0] === k) b.className = 'chon'; b.disabled = !!da; b.onclick = () => traLoi(k, b); $('da').append(b);
+  });
+  $('da').className = da ? 'khoa' : ''; hien('m-hoi');
+  const nhip = () => {
+    const con = Math.max(0, o.dur - (performance.now() - moc));
+    $('giay').textContent = Math.ceil(con / 1000); $('thanh').firstChild.style.transform = `scaleX(${con / o.dur})`;
+    if (!con) { clearInterval(vong); $('da').querySelectorAll('button').forEach(b => b.disabled = true); if (!toi.a[o.i]) $('xn').textContent = 'Hết giờ!'; }
+  };
+  nhip(); vong = setInterval(nhip, 100);
+}
+async function traLoi(k, b) {
+  const o = st, ms = Math.round(performance.now() - moc);
+  if (toi.a[o.i] || ms > o.dur || o.ph !== 'hoi') return;
+  toi.a[o.i] = [k, ms]; luu(); b.className = 'chon'; $('da').className = 'khoa';
+  $('da').querySelectorAll('button').forEach(x => x.disabled = true); $('xn').textContent = 'Đang gửi…';
+  const tin = { t: 'a', id: toi.id, n: toi.n, c: toi.c, r: o.r, i: o.i, k, ms };
+  try { await net.gui(tin); if (st.i === o.i) $('xn').textContent = 'Đã gửi câu trả lời.'; } catch { if (st.i === o.i) $('xn').textContent = 'Mạng yếu, chưa gửi được.'; }
+}
+$('m-ten').onsubmit = e => {
+  e.preventDefault(); const g = i => $(i).value.trim().replace(/\s+/g, ' ');
+  if (!g('ten') || !g('lop')) { $('loi').textContent = 'Em điền đủ họ tên và lớp nhé.'; $('loi').hidden = false; return; }
+  toi = { id: Mang.id(), n: g('ten'), c: g('lop').toUpperCase(), r: st?.r, a: {} }; luu(); dangKy = ''; $('loi').hidden = true;
+  navigator.wakeLock?.request('screen').catch(() => { });
+  if (st) { ghiDanh('moi' + toi.id); ve(); } else cho('Đang tìm máy của thầy cô…', 'Giữ nguyên trang này, em sẽ tự động được vào.');
+};
+if (ma.length < 2 || !ma[1]) { $('mang').hidden = true; hien('m-cong'); }
+else {
+  if (toi) cho('Đang tìm máy của thầy cô…', 'Giữ nguyên trang này, em sẽ tự động được vào.'); else hien('m-ten');
+  Mang.hocSinh({ room: ma[0], key: ma[1] }, nhan, on => { $('mang').className = on ? 'on' : ''; $('mang').textContent = on ? 'Đã kết nối' : 'Đang kết nối'; }).then(n => { net = n; if (st) ghiDanh('dau'); }).catch(() => cho('Không mở được phòng thi', 'Em hãy quét lại mã QR trên màn hình.'));
+}
+}
+</script></body></html>

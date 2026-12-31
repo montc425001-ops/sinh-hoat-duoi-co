@@ -1,0 +1,21 @@
+@font-face{font-family:"Be Vietnam Pro";font-weight:500;src:url(../fonts/latin-500.woff2);unicode-range:U+0-FF,U+2000-206F,U+2190-22FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;src:url(../fonts/latin-700.woff2);unicode-range:U+0-FF,U+2000-206F,U+2190-22FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:900;src:url(../fonts/latin-900.woff2);unicode-range:U+0-FF,U+2000-206F,U+2190-22FF}
+@font-face{font-family:"Be Vietnam Pro";font-weight:500;src:url(../fonts/vietnamese-500.woff2);unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:700;src:url(../fonts/vietnamese-700.woff2);unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:"Be Vietnam Pro";font-weight:900;src:url(../fonts/vietnamese-900.woff2);unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+1EA0-1EF9,U+20AB}
+:root{--do:#c4141d;--dam:#8f0b13;--vang:#ffd21f;--muc:#2a0a0c;--xam:#6d5a5b;--lam:#1553b0;--luc:#0b7a4b;--cam:#c2540a;--tim:#6a35b5;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--do);color:var(--muc);font:500 17px/1.5 "Be Vietnam Pro",Arial,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12;font-weight:900;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 20px;border:0;border-radius:10px;background:#fff;color:var(--muc);font-weight:700;cursor:pointer}
+button:hover{filter:brightness(.95)}button:disabled{opacity:.45;cursor:default}
+button.chinh{background:var(--vang);box-shadow:0 4px 0 #c79a00}button.chinh:active{transform:translateY(3px);box-shadow:0 1px 0 #c79a00}
+button.phu{background:#f3e7e7}
+:focus-visible{outline:4px solid #1b7cff;outline-offset:2px}
+input,textarea,select{width:100%;min-height:46px;padding:10px 12px;border:2px solid #cdb9ba;border-radius:10px;background:#fff}
+label{font-weight:700;display:block}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
