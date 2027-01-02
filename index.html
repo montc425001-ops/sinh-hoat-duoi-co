@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><title>Vào thi trắc nghiệm</title>
+<html lang="vi"><head><meta charset="utf-8"><title>Sinh hoạt dưới cờ</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:,"><link rel="stylesheet" href="lib/chung.css?v=4">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="lib/chung.css?v=5">
 <style>
 body{display:flex;flex-direction:column;min-height:100%;height:auto}
 header{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;color:#fff;font-weight:700}
@@ -22,24 +22,26 @@ main{flex:1;width:100%;max-width:620px;margin:auto;padding:8px 16px 28px;display
 #hang{font-size:76px;font-weight:900;color:var(--vang);line-height:1}
 .dai{padding:14px;gap:10px}.dai #cau{font-size:17px}.dai #giay{font-size:32px}.dai #da{gap:8px}.dai #da button{font-size:15px;min-height:54px;padding:8px 12px;gap:10px}.dai #da b{font-size:22px;width:20px}
 #da button:disabled{opacity:.8}
+#da #guitu{justify-content:center;background:var(--vang);color:var(--muc)}
 #gianh{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;font-size:38px;font-weight:900;margin-top:14px;touch-action:manipulation}
 </style></head><body>
 <header><span id="ai">Sinh hoạt dưới cờ</span><span id="mang" role="status">Đang kết nối</span></header>
 <main>
 <section id="m-cong" class="lon" hidden><h1>Quét mã QR trên màn hình để vào thi</h1><p>Mỗi buổi thi có một mã riêng do thầy cô mở.</p><p><a href="giaovien.html" style="color:#fff">Trang điều khiển của giáo viên</a></p></section>
-<form id="m-ten" class="the" hidden><h1 style="font-size:30px">Vào thi trắc nghiệm</h1>
+<form id="m-ten" class="the" hidden><h1 style="font-size:30px">Sinh hoạt dưới cờ</h1>
 <label>Họ và tên<input id="ten" maxlength="40" autocomplete="name" required></label>
 <label>Lớp<select id="chonlop" required></select></label>
 <label id="khac" hidden>Tên lớp<input id="lop" maxlength="12" autocomplete="off" placeholder="Ví dụ: 12A6"></label>
-<p id="loi" role="alert" hidden></p><button class="chinh" id="vao">Vào thi</button></form>
+<p id="loi" role="alert" hidden></p><button class="chinh" id="vao">Vào phòng</button></form>
 <section id="m-cho" class="lon" hidden><h1 id="ch1"></h1><p id="ch2"></p></section>
 <section id="m-hoi" class="the" hidden><div id="giay" role="timer"></div><div id="thanh"><i></i></div><p id="cau"></p><div id="da"></div><p id="xn" role="status" style="font-weight:700;text-align:center"></p></section>
+<form id="m-td" class="the" hidden><h1 style="font-size:26px">Thông điệp gửi cộng đồng</h1><label>Lời em muốn gửi<textarea id="td" rows="6" maxlength="300" required></textarea></label><p id="ky" style="text-align:right;font-weight:700"></p><p id="tdtt" role="status"></p><button class="chinh" id="guitd">Gửi thông điệp</button></form>
 <section id="m-kq" class="lon" hidden><h1 id="k1"></h1><div id="hang"></div><p id="k2"></p><p id="k3"></p></section>
 </main>
-<script src="lib/cauhinh.js?v=4"></script><script src="lib/mqtt.min.js?v=4"></script><script src="lib/mang.js?v=4"></script>
+<script src="lib/cauhinh.js?v=5"></script><script src="lib/mqtt.min.js?v=5"></script><script src="lib/mang.js?v=5"></script>
 <script>
 {
-const $ = i => document.getElementById(i), hien = m => ['m-cong', 'm-ten', 'm-cho', 'm-hoi', 'm-kq'].forEach(x => $(x).hidden = x !== m);
+const $ = i => document.getElementById(i), hien = m => ['m-cong', 'm-ten', 'm-cho', 'm-hoi', 'm-td', 'm-kq'].forEach(x => $(x).hidden = x !== m);
 $('chonlop').innerHTML = '<option value="">Chọn lớp của em</option>' + CAC_DOI.map(x => `<option>${x}</option>`).join('') + '<option value="khac">Lớp khác</option>';
 $('chonlop').onchange = () => { const k = $('chonlop').value === 'khac'; $('khac').hidden = !k; $('lop').value = k ? '' : $('chonlop').value; if (k) $('lop').focus(); };
 const ma = location.hash.slice(1).split('.'), KHO = 'shdc.hs.' + ma[0];
@@ -64,6 +66,7 @@ function nhan(o, noi) {
   ghiDanh(o.v + '/' + noi);
   if (o.ph === 'hoi' && !(cu?.ph === 'hoi' && cu.i === o.i && cu.r === o.r)) moc = performance.now() - (o.dur - o.left);
   if (o.ph === 'p1' && o.g === 'tl' && !(cu?.ph === 'p1' && cu.g === 'tl' && cu.luot === o.luot && cu.i === o.i)) moc = performance.now() - (o.dur - o.left);
+  if (o.ph === 'p4') xacNhan(o);
   if (cu && cu.ph === o.ph && cu.i === o.i && cu.v === o.v && cu.g === o.g && cu.luot === o.luot && !$('m-ten').offsetParent) return;
   ve();
 }
@@ -72,6 +75,7 @@ function ve() {
   $('ai').textContent = toi.n + ' · ' + toi.c;
   $('m-hoi').classList.remove('p1');
   if (o.ph === 'p1') return veP1();
+  if (o.ph === 'p4') return veTd();
   if (o.ph === 'cho') return cho('Em đã vào phòng thi', 'Nhìn lên màn hình, chờ thầy cô bắt đầu.');
   if (['doc', 'san', 'hoi'].includes(o.ph)) return veHoi();
   if (o.ph === 'thu') return cho('Hết giờ!', 'Chờ đáp án trên màn hình.');
@@ -90,6 +94,24 @@ function ve() {
   }
   hien('m-kq');
 }
+// Phần 4: viết thông điệp. Gửi lại nếu máy giáo viên chưa báo nhận
+let guiLai;
+const demChu = () => { const t = toi.td; $('tdtt').textContent = !t?.l ? `${$('td').value.length}/300 chữ cái` : t.ok ? (t.x === $('td').value.trim() ? 'Thầy cô đã nhận thông điệp của em. Em vẫn sửa và gửi lại được.' : 'Em đã sửa, nhớ bấm gửi lại.') : 'Đang gửi…'; $('guitd').textContent = t?.ok ? 'Gửi lại' : 'Gửi thông điệp'; };
+function xacNhan(o) { const t = toi?.td; if (t?.l && !t.ok && o.dn?.includes(toi.id + t.l)) { t.ok = true; clearTimeout(guiLai); luu(); demChu(); } }
+function veTd() {
+  const o = st, t = toi.td;
+  if (o.g === 'viet') { if ($('m-td').hidden) $('td').value = toi.nhap ?? t?.x ?? ''; $('ky').textContent = toi.n + ', lớp ' + toi.c; demChu(); return hien('m-td'); }
+  if (o.g === 'dong') return cho('Hết giờ viết', t?.ok ? 'Thông điệp của em đang được chấm.' : 'Chờ kết quả trên màn hình.');
+  const h = (o.rk || []).indexOf(toi.id);
+  $('k1').textContent = 'Thông điệp gửi cộng đồng'; $('hang').textContent = h >= 0 ? 'Hạng ' + (h + 1) : ''; $('k2').textContent = h >= 0 ? '“' + (t?.x || '') + '”' : 'Xem các thông điệp trên màn hình nhé.'; $('k3').textContent = 'Cảm ơn em đã lan tỏa điều tốt đẹp!'; hien('m-kq');
+}
+async function guiTd(lan) {
+  const t = toi.td; clearTimeout(guiLai); if (!t || t.ok) return;
+  net?.gui({ t: 'm', id: toi.id, n: toi.n, c: toi.c, l: t.l, x: t.x }).catch(() => { });
+  guiLai = setTimeout(() => lan < 8 ? guiTd(lan + 1) : $('tdtt').textContent = 'Mạng yếu, chưa gửi được. Em bấm gửi lại nhé.', 7000);
+}
+$('td').oninput = () => { toi.nhap = $('td').value; luu(); demChu(); };
+$('m-td').onsubmit = e => { e.preventDefault(); const x = $('td').value.trim(); if (!x) return; toi.td = { x, l: Mang.id(), ok: false }; luu(); demChu(); guiTd(0); };
 // Phần 1: chỉ điện thoại đã quét mã QR của đúng câu đó và thuộc lớp được chọn mới trả lời được
 let daP1 = '', guiNot = null;
 function veP1() {
@@ -97,7 +119,7 @@ function veP1() {
   if (o.g === 'dap') return cho('Đáp án: ' + o.t, 'Chờ thầy cô mở mảnh ghép tiếp theo.');
   if (+ma[2] !== o.i || !ma[3]) return cho('Quét mã QR của mảnh ghép ' + so, 'Mỗi mảnh ghép có một mã riêng trên màn hình.');
   if (o.g === 'cho') return cho('Em đã vào mảnh ghép ' + so, 'Xem hình trên màn hình, chờ thầy cô chọn lớp.');
-  if (o.g === 'san') return minh ? cho('Lớp em được chọn!', 'Chuẩn bị, em có 5 giây để trả lời.') : cho('Lượt của lớp ' + o.lop, 'Hết 5 giây, lớp khác sẽ có cơ hội.');
+  if (o.g === 'san') return minh ? cho('Lớp em được chọn!', 'Chuẩn bị, em có 15 giây để viết từ khóa.') : cho('Lượt của lớp ' + o.lop, 'Hết 15 giây, lớp khác sẽ có cơ hội.');
   if (o.g === 'thu' && guiNot) { const f = guiNot; guiNot = null; return f(); }
   guiNot = null;
   if (o.g === 'gianh') return veGianh(o);
@@ -105,16 +127,15 @@ function veP1() {
   if (o.g === 'nhan') return cho('Lớp ' + o.lop + ' đã trả lời', 'Chờ thầy cô kiểm tra.');
   if (o.g === 'dung') return cho('Lớp ' + o.lop + ' trả lời đúng!', minh ? 'Chúc mừng lớp em!' : 'Chờ thầy cô mở đáp án.');
   if (o.g === 'sai' || o.g === 'het') return cho('Lớp ' + o.lop + (o.g === 'sai' ? ' chưa đúng' : ' hết giờ'), o.roi.includes(toi.c.toUpperCase()) ? 'Lớp em đã dùng lượt ở câu này.' : 'Chuẩn bị bấm giành quyền trả lời!');
-  if (!minh) return cho('Lượt của lớp ' + o.lop, 'Chỉ lớp này được trả lời trong 5 giây.');
+  if (!minh) return cho('Lượt của lớp ' + o.lop, 'Chỉ lớp này được trả lời trong 15 giây.');
   const luotNay = o.i + '/' + o.luot + '/' + ma[3]; if (daP1 === luotNay) return cho('Em đã gửi câu trả lời', 'Chờ thầy cô kiểm tra.');
-  $('m-hoi').classList.add('p1'); $('m-hoi').classList.remove('dai'); $('cau').textContent = 'Từ khóa của mảnh ghép ' + so + ' là gì?'; $('da').textContent = ''; $('da').className = ''; $('xn').textContent = '';
+  $('m-hoi').classList.add('p1'); $('m-hoi').classList.remove('dai'); $('cau').textContent = 'Viết từ khóa của mảnh ghép ' + so; $('da').textContent = ''; $('da').className = ''; $('xn').textContent = '';
   const gui = async x => {
     if (daP1 === luotNay || !x.trim()) return; guiNot = null; daP1 = luotNay; clearInterval(vong); cho('Đang gửi…', x);
     try { await net.gui({ t: 'p', id: toi.id, n: toi.n, c: toi.c, i: o.i, tk: ma[3], luot: o.luot, x }); if (st.g === 'tl') cho('Em đã gửi câu trả lời', x); } catch { cho('Mạng yếu, chưa gửi được', 'Em hãy trả lời miệng với thầy cô.'); }
   };
   let nhap; guiNot = () => { if (nhap?.value.trim()) gui(nhap.value); else cho('Hết giờ!', 'Chờ thầy cô.'); };
-  if (o.lc) o.lc.forEach((t, k) => { const b = document.createElement('button'), l = document.createElement('b'); l.textContent = 'ABCD'[k]; b.append(l, t); b.onclick = () => gui(t); $('da').append(b); });
-  else { nhap = document.createElement('input'); nhap.id = 'tugo'; nhap.autocomplete = 'off'; nhap.enterKeyHint = 'send'; nhap.setAttribute('aria-label', 'Từ khóa'); nhap.placeholder = 'Gõ từ khóa, không cần dấu'; nhap.onkeydown = e => { if (e.key === 'Enter') gui(nhap.value); }; $('da').append(nhap); $('xn').textContent = 'Hết giờ, app tự gửi chữ em đã gõ.'; }
+  nhap = document.createElement('input'); nhap.id = 'tugo'; nhap.autocomplete = 'off'; nhap.enterKeyHint = 'send'; nhap.setAttribute('aria-label', 'Từ khóa'); nhap.placeholder = 'Viết từ khóa, không cần dấu'; nhap.onkeydown = e => { if (e.key === 'Enter') gui(nhap.value); }; const b = document.createElement('button'); b.className = 'chinh'; b.id = 'guitu'; b.textContent = 'Gửi'; b.onclick = () => gui(nhap.value); $('da').append(nhap, b); $('xn').textContent = 'Hết giờ, app tự gửi chữ em đã viết.';
   hien('m-hoi'); nhap?.focus();
   const nhip = () => {
     const con = Math.max(0, o.dur - (performance.now() - moc)); $('giay').textContent = Math.ceil(con / 1000); $('thanh').firstChild.style.transform = `scaleX(${con / o.dur})`;

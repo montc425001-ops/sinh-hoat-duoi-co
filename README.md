@@ -1,6 +1,6 @@
 # App sinh hoạt dưới cờ
 
-Ba phần thi: đuổi hình bắt chữ, trắc nghiệm qua mã QR và karaoke chấm điểm.
+Bốn phần thi: đuổi hình bắt chữ, trắc nghiệm qua mã QR, karaoke chấm điểm và thông điệp gửi cộng đồng.
 
 - `giaovien.html`: trang giáo viên điều khiển, mở trên máy chiếu.
 - `index.html`: trang học sinh, mở bằng cách quét mã QR.
